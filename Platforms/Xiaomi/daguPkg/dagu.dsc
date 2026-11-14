@@ -92,7 +92,10 @@
   #
   # Debug output goes to the console and to the reserved log buffer
   #
-  DebugLib|DaguPkg/Library/DaguDebugLib/DaguDebugLib.inf
+  # dagu: route DEBUG() into the Advanced Logger so Tools -> Advanced Logger can show it.
+  # The FAT log from DaguDebugLib is dropped on purpose: after userdata is flashed there is
+  # no Android and no adb, so a screen-scannable log is the only working channel.
+  DebugLib|AdvLoggerPkg/Library/BaseDebugLibAdvancedLogger/BaseDebugLibAdvancedLogger.inf
 
   #
   # UniXNU
@@ -117,3 +120,38 @@
   UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf
   UniXNUPkg/Application/UniXNU/UniXNU.inf
   DarwinBootPkg/Driver/DarwinBoot.inf
+
+# Advanced Logger include path: AdvLoggerPkg is reached through PACKAGES_PATH but
+# AutoGen emits the header directory with a $(WORKSPACE) prefix that does not resolve.
+[BuildOptions]
+  *_*_*_CC_FLAGS = -I$(WORKSPACE)/Common/Mu/AdvLoggerPkg/Include
+
+[LibraryClasses.common.DXE_CORE]
+  DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
+  AdvancedLoggerLib|AdvLoggerPkg/Library/AdvancedLoggerLib/DxeCore/AdvancedLoggerLib.inf
+
+[LibraryClasses.common.SEC]
+  DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
+
+[LibraryClasses.common.PEI_CORE]
+  DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
+
+[LibraryClasses.common.PEIM]
+  DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
+
+[LibraryClasses.common.DXE_RUNTIME_DRIVER]
+  DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
+
+[LibraryClasses]
+  AdvancedLoggerLib|AdvLoggerPkg/Library/AdvancedLoggerLib/Dxe/AdvancedLoggerLib.inf
+  AdvancedLoggerHdwPortLib|AdvLoggerPkg/Library/AdvancedLoggerHdwPortLibNull/AdvancedLoggerHdwPortLibNull.inf
+  AdvancedLoggerAccessLib|AdvLoggerPkg/Library/AdvancedLoggerAccessLib/AdvancedLoggerAccessLib.inf
+  QrEncoderLib|MsGraphicsPkg/Library/QrEncoderLib/QrEncoderLib.inf
+  AssertLib|AdvLoggerPkg/Library/AssertLib/AssertLib.inf
+
+[PcdsFixedAtBuild]
+  gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerPages|16
+  gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerHdwPortDebugPrintErrorLevel|0xFFFFFFFF
+
+[Components]
+  UniXNUPkg/Driver/AdvancedLogDxe/AdvancedLogDxe.inf

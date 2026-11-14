@@ -67,6 +67,11 @@
   #
   gQcomPkgTokenSpaceGuid.PcdPlatformType|"LA"
 
+  #
+  # UniXNU
+  #
+  gUniXNUPkgTokenSpaceGuid.PcdUniXNUDeviceModel|"dagu"
+
 [LibraryClasses]
   #
   # Memory Libraries
@@ -78,8 +83,21 @@
   #
   ConfigurationMapLib|daguPkg/Library/ConfigurationMapLib/ConfigurationMapLib.inf
 
+  #
+  # UniXNU
+  #
+  UniXNULib|UniXNUPkg/Library/UniXNULib/UniXNULib.inf
+
 [Components]
   #
   # ACPI Tables
   #
   dagu/AcpiTables.inf
+
+  #
+  # UniXNU boot manager and XNU loader
+  #
+  UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
+  UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf
+  UniXNUPkg/Application/UniXNU/UniXNU.inf
+  DarwinBootPkg/Driver/DarwinBoot.inf

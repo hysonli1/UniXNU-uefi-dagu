@@ -32,3 +32,18 @@ Upstream BootShim.S writes FD_SIZE into the ARM64 image header's image_size fiel
 bootimg step requires that field to describe the whole image, shim plus firmware volume, so this
 tree writes (_Payload - _Head) + FD_SIZE instead. Without it bootimg stops with "the ARM64 image
 header does not describe the shim plus the firmware volume".
+
+
+## SEC entry-argument handoff (dagu fork change)
+
+Upstream Mu-Silicium at fb4efb37 does not preserve the bootloader's x0 (device tree pointer),
+and nothing in the tree produces the entry-argument HOB that UniXNURamDiskDxe and DarwinBoot
+look for (GUID DAEE82E6-8090-4E72-BFB9-78C13CD4E359). Without it the payload volume is never
+published, so the UniXNU menu has no entries.
+
+This fork adds the handoff in Silicon/Silicium/SiliciumPkg/Sec:
+- AArch64/ModuleEntryPoint.S stores the incoming x0 in mSecEntryArgument before the stack setup.
+- Sec.c publishes mSecEntryArgument as the entry-argument HOB right after PlatformPeim().
+
+The value is the device tree the Android bootloader passes, which carries
+/chosen/linux,initrd-start and linux,initrd-end for the payload volume.

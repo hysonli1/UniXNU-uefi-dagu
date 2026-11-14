@@ -18,6 +18,17 @@
 
 #include "Sec.h"
 
+//
+// The bootloader passes the device tree pointer in x0; ModuleEntryPoint.S stores it
+// here before anything reuses x0. UniXNURamDiskDxe and DarwinBoot look it up through
+// the entry-argument HOB, whose GUID is shared with the UniXNU package.
+//
+UINT64  mSecEntryArgument = 0;
+
+STATIC CONST EFI_GUID  mSecEntryArgumentHobGuid = {
+  0xDAEE82E6, 0x8090, 0x4E72, { 0xBF, 0xB9, 0x78, 0xC1, 0x3C, 0xD4, 0xE3, 0x59 }
+};
+
 #ifndef MDEPKG_NDEBUG
 STATIC
 VOID
@@ -129,6 +140,9 @@ SecMain (VOID)
   if (EFI_ERROR (Status)) {
     return;
   }
+
+  // Publish the bootloader entry argument (x0 = device tree pointer)
+  BuildGuidDataHob (&mSecEntryArgumentHobGuid, &mSecEntryArgument, sizeof (mSecEntryArgument));
 
   // Run Library Cconstructors
   ProcessLibraryConstructorList ();

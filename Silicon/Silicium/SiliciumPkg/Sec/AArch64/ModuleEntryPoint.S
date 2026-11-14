@@ -13,6 +13,11 @@
 .set CTRL_SPAN_BIT, BIT23
 
 ASM_FUNC (_ModuleEntryPoint)
+  // Preserve the bootloader's x0 (device tree pointer): UniXNURamDiskDxe reads the
+  // payload ramdisk address from that tree through the entry-argument HOB.
+  adrp  x9, ASM_PFX (mSecEntryArgument)
+  str   x0, [x9, :lo12:ASM_PFX (mSecEntryArgument)]
+
   // Do Platform Specific Initialization
   bl    ASM_PFX (PlatformAssemblyInitialize)
 

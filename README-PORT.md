@@ -25,3 +25,10 @@ From the UniXNU checkout:
     ./unixnu build firmware -D ../UniXNU-dagu --uefi ../uefi-dagu
 
 Submodules are initialized by the firmware step from the device repository's [firmware] submodules list.
+
+## BootShim image size
+
+Upstream BootShim.S writes FD_SIZE into the ARM64 image header's image_size field. UniXNU's
+bootimg step requires that field to describe the whole image, shim plus firmware volume, so this
+tree writes (_Payload - _Head) + FD_SIZE instead. Without it bootimg stops with "the ARM64 image
+header does not describe the shim plus the firmware volume".

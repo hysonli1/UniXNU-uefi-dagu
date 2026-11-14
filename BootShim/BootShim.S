@@ -7,7 +7,8 @@ _StackBase:
   .quad FD_BASE         /* Text Offset */
 
 _StackSize:
-  .quad FD_SIZE         /* Image Size */
+  /* UniXNU check: the ARM64 image header must describe the shim plus the appended firmware volume. */
+  .quad (_Payload - _Head) + FD_SIZE   /* Image Size */
   .quad 0               /* Flags */
   .quad 0               /* Reserved */
   .quad 0               /* Reserved */

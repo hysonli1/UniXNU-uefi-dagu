@@ -45,6 +45,7 @@
   INF MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
   INF FatPkg/EnhancedFatDxe/Fat.inf
   INF MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/EnglishDxe.inf
+  INF DaguPkg/Driver/DaguLogDxe/DaguLogDxe.inf
 
   INF Binaries/dagu/QcomPkg/Drivers/DALSYSDxe/DALSYSDxe.inf
   INF Binaries/dagu/QcomPkg/Drivers/ClockDxe/ClockDxe.inf
@@ -92,8 +93,6 @@
   INF Binaries/dagu/QcomPkg/Drivers/CipherDxe/CipherDxe.inf
   INF Binaries/dagu/QcomPkg/Drivers/MacDxe/MacDxe.inf
   INF Binaries/dagu/QcomPkg/Drivers/RNGDxe/RngDxe.inf
-
-  INF DaguPkg/Driver/DaguLogDxe/DaguLogDxe.inf
 
   # UniXNU: payload volume, firmware registrar, boot menu and XNU loader
   INF UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf

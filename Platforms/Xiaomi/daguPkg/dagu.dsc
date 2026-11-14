@@ -73,6 +73,11 @@
   gDaguPkgTokenSpaceGuid.PcdDaguLogBufferBase|0x9E400000
   gDaguPkgTokenSpaceGuid.PcdDaguLogBufferSize|0x00100000
 
+  #
+  # UniXNU
+  #
+  gUniXNUPkgTokenSpaceGuid.PcdUniXNUDeviceModel|"dagu"
+
 [LibraryClasses]
   #
   # Memory Libraries
@@ -89,6 +94,11 @@
   #
   DebugLib|DaguPkg/Library/DaguDebugLib/DaguDebugLib.inf
 
+  #
+  # UniXNU
+  #
+  UniXNULib|UniXNUPkg/Library/UniXNULib/UniXNULib.inf
+
 [Components]
   #
   # ACPI Tables
@@ -99,3 +109,11 @@
   # Persist the debug log buffer to a FAT partition every two seconds
   #
   DaguPkg/Driver/DaguLogDxe/DaguLogDxe.inf
+
+  #
+  # UniXNU boot manager and XNU loader
+  #
+  UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
+  UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf
+  UniXNUPkg/Application/UniXNU/UniXNU.inf
+  DarwinBootPkg/Driver/DarwinBoot.inf

@@ -95,6 +95,12 @@
 
   INF DaguPkg/Driver/DaguLogDxe/DaguLogDxe.inf
 
+  # UniXNU: payload volume, firmware registrar, boot menu and XNU loader
+  INF UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
+  INF UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf
+  INF UniXNUPkg/Application/UniXNU/UniXNU.inf
+  INF DarwinBootPkg/Driver/DarwinBoot.inf
+
   INF MdeModulePkg/Universal/BdsDxe/BdsDxe.inf
 
   INF Binaries/dagu/QcomPkg/Drivers/PILDxe/PILDxe.inf

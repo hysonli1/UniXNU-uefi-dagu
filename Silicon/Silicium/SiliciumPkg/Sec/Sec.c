@@ -19,6 +19,13 @@
 #include "Sec.h"
 
 //
+// Keep bring-up logging in RELEASE builds: DEBUG() expands to nothing when
+// MDEPKG_NDEBUG is set, DebugPrint() is always callable.
+//
+#undef DEBUG
+#define DEBUG(Expression)  DebugPrint Expression
+
+//
 // The bootloader passes the device tree pointer in x0; ModuleEntryPoint.S stores it
 // here before anything reuses x0. UniXNURamDiskDxe and DarwinBoot look it up through
 // the entry-argument HOB, whose GUID is shared with the UniXNU package.

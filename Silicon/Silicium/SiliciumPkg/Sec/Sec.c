@@ -141,8 +141,25 @@ SecMain (VOID)
     return;
   }
 
-  // Publish the bootloader entry argument (x0 = device tree pointer)
-  BuildGuidDataHob (&mSecEntryArgumentHobGuid, &mSecEntryArgument, sizeof (mSecEntryArgument));
+  //
+  // Diagnostic: log the bootloader's x0 without dereferencing it. A v1 boot image
+  // may hand us an address outside the regions the firmware maps, and reading it
+  // faults inside UniXNURamDiskDxe. Publish 0 until the address is understood.
+  //
+  {
+    UINT64  EntryArg = mSecEntryArgument;
+    UINT64  HobValue = 0;
+
+    DEBUG ((
+      EFI_D_ERROR,
+      "SEC: bootloader x0 0x%lx %a\n",
+      EntryArg,
+      ((EntryArg >= 0x80000000ULL) && (EntryArg < 0xBBB00000ULL)) ? "inside DDR bank 0"
+      : (((EntryArg >= 0xC0000000ULL) && (EntryArg < 0x280000000ULL)) ? "inside DDR bank 1" : "outside DDR")
+      ));
+
+    BuildGuidDataHob (&mSecEntryArgumentHobGuid, &HobValue, sizeof (HobValue));
+  }
 
   // Run Library Cconstructors
   ProcessLibraryConstructorList ();

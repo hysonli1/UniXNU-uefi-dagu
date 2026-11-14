@@ -152,13 +152,13 @@ SecMain (VOID)
   }
 
   //
-  // Diagnostic: log the bootloader's x0 without dereferencing it. A v1 boot image
-  // may hand us an address outside the regions the firmware maps, and reading it
-  // faults inside UniXNURamDiskDxe. Publish 0 until the address is understood.
+  // The bootloader x0 is the device tree pointer. It and the payload volume it
+  // describes (0xA3DFE000 and 0xA3FFF000-0xAFFFF000 on this board) sit inside the
+  // "Dagu Ram Tail" region the memory map reserves, so DXE can read them.
   //
   {
     UINT64  EntryArg = mSecEntryArgument;
-    UINT64  HobValue = 0;
+    UINT64  HobValue = EntryArg;
 
     DEBUG ((
       EFI_D_ERROR,

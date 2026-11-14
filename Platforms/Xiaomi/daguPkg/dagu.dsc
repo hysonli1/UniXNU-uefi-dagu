@@ -67,6 +67,12 @@
   #
   gQcomPkgTokenSpaceGuid.PcdPlatformType|"LA"
 
+  #
+  # Dagu bring-up logging: 1 MiB reserved RAM buffer written by DaguDebugLib
+  #
+  gDaguPkgTokenSpaceGuid.PcdDaguLogBufferBase|0x9E400000
+  gDaguPkgTokenSpaceGuid.PcdDaguLogBufferSize|0x00100000
+
 [LibraryClasses]
   #
   # Memory Libraries
@@ -78,8 +84,18 @@
   #
   ConfigurationMapLib|daguPkg/Library/ConfigurationMapLib/ConfigurationMapLib.inf
 
+  #
+  # Debug output goes to the console and to the reserved log buffer
+  #
+  DebugLib|DaguPkg/Library/DaguDebugLib/DaguDebugLib.inf
+
 [Components]
   #
   # ACPI Tables
   #
   dagu/AcpiTables.inf
+
+  #
+  # Persist the debug log buffer to a FAT partition every two seconds
+  #
+  DaguPkg/Driver/DaguLogDxe/DaguLogDxe.inf

@@ -93,6 +93,8 @@
   INF Binaries/dagu/QcomPkg/Drivers/MacDxe/MacDxe.inf
   INF Binaries/dagu/QcomPkg/Drivers/RNGDxe/RngDxe.inf
 
+  INF DaguPkg/Driver/DaguLogDxe/DaguLogDxe.inf
+
   INF MdeModulePkg/Universal/BdsDxe/BdsDxe.inf
 
   INF Binaries/dagu/QcomPkg/Drivers/PILDxe/PILDxe.inf

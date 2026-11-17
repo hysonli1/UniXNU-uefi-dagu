@@ -26,6 +26,13 @@
   USE_CUSTOM_DISPLAY_DRIVER      = 0
 
   #
+  # Debug verbosity. TRUE routes every DEBUG() level into the Advanced Logger buffer,
+  # which is what the Tools menu exports as QR codes. Set to FALSE once the open
+  # issues settle: only DEBUG_ERROR is kept then, and the buffer stays short.
+  #
+  DEFINE DAGU_VERBOSE_LOG = TRUE
+
+  #
   # 0 = SM8250
   # 1 = SM8250-AB
   # 2 = SM8250-AC
@@ -68,10 +75,7 @@
   gQcomPkgTokenSpaceGuid.PcdPlatformType|"LA"
 
   #
-  # Dagu bring-up logging: 1 MiB reserved RAM buffer written by DaguDebugLib
   #
-  gDaguPkgTokenSpaceGuid.PcdDaguLogBufferBase|0x9E400000
-  gDaguPkgTokenSpaceGuid.PcdDaguLogBufferSize|0x00100000
 
   #
   # UniXNU
@@ -111,11 +115,12 @@
   #
   # Persist the debug log buffer to a FAT partition every two seconds
   #
-  DaguPkg/Driver/DaguLogDxe/DaguLogDxe.inf
+  # DaguLogDxe prints the bootloader summary once (the repeat flooded the logger ring).
 
   #
   # UniXNU boot manager and XNU loader
   #
+  DaguPkg/Driver/DaguLogDxe/DaguLogDxe.inf
   UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
   UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf
   UniXNUPkg/Application/UniXNU/UniXNU.inf
@@ -125,19 +130,32 @@
 # AutoGen emits the header directory with a $(WORKSPACE) prefix that does not resolve.
 [BuildOptions]
   *_*_*_CC_FLAGS = -I$(WORKSPACE)/Common/Mu/AdvLoggerPkg/Include
+  #
+  # RELEASE adds -D MDEPKG_NDEBUG, which turns DEBUG() into an empty statement at
+  # compile time, so no amount of PcdDebugPrintErrorLevel brings the output back.
+  # Undefine it while the bring-up diagnostics are needed; drop this line once the
+  # open issues are closed, because it costs code size in every module.
+  #
+  *_*_*_CC_FLAGS = -UMDEPKG_NDEBUG
 
 [LibraryClasses.common.DXE_CORE]
-  DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
+  # DxeCore must consume the DxeCore AdvancedLoggerLib, otherwise that library is
+  # never linked, its constructor never runs and gAdvancedLoggerProtocolGuid is never
+  # installed, so AdvancedLogDxe stays undispatched and the Tools menu stays empty.
+  DebugLib|AdvLoggerPkg/Library/BaseDebugLibAdvancedLogger/BaseDebugLibAdvancedLogger.inf
   AdvancedLoggerLib|AdvLoggerPkg/Library/AdvancedLoggerLib/DxeCore/AdvancedLoggerLib.inf
 
 [LibraryClasses.common.SEC]
-  DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
+  DebugLib|AdvLoggerPkg/Library/BaseDebugLibAdvancedLogger/BaseDebugLibAdvancedLogger.inf
+  AdvancedLoggerLib|AdvLoggerPkg/Library/AdvancedLoggerLib/Sec/AdvancedLoggerLib.inf
 
 [LibraryClasses.common.PEI_CORE]
-  DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
+  DebugLib|AdvLoggerPkg/Library/PeiDebugLibAdvancedLogger/PeiDebugLibAdvancedLogger.inf
+  AdvancedLoggerLib|AdvLoggerPkg/Library/AdvancedLoggerLib/PeiCore/AdvancedLoggerLib.inf
 
 [LibraryClasses.common.PEIM]
-  DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
+  DebugLib|AdvLoggerPkg/Library/PeiDebugLibAdvancedLogger/PeiDebugLibAdvancedLogger.inf
+  AdvancedLoggerLib|AdvLoggerPkg/Library/AdvancedLoggerLib/Pei/AdvancedLoggerLib.inf
 
 [LibraryClasses.common.DXE_RUNTIME_DRIVER]
   DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
@@ -150,8 +168,32 @@
   AssertLib|AdvLoggerPkg/Library/AssertLib/AssertLib.inf
 
 [PcdsFixedAtBuild]
-  gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerPages|16
+  # dagu: SiliciumPkg disables all debug printing for RELEASE, which would leave the
+  # Advanced Logger buffer empty. Enable the print bit so DEBUG() reaches it.
+  gEfiMdePkgTokenSpaceGuid.PcdDebugPropertyMask|0x2F
+# ERROR | WARN | INFO:1 | INFO:0
+# DEBUG_ERROR 0x80000000, DEBUG_WARN 0x00000002, DEBUG_INFO 0x00000040.
+# DebugLib.h indexes the INFO bit by PcdDebugPrintErrorLevel bit 0, so the plain
+# 0xFFFFFFFF setting also enables LOAD/POOL/PAGE/DISPATCH and floods the 1 MiB ring
+# with 1458 QR frames. Keep the three useful levels instead.
+!if $(DAGU_VERBOSE_LOG) == TRUE
+  gEfiMdePkgTokenSpaceGuid.PcdDebugPrintErrorLevel|0x80000042
+!else
+  gEfiMdePkgTokenSpaceGuid.PcdDebugPrintErrorLevel|0x80000000
+!endif
+  # dagu: one fixed 1 MiB buffer at 0x9E400000, the region MemoryMapLib already reserves
+  # as "Dagu Log". Sharing it means SEC, PEI and DXE append to the same log instead
+  # of each stage starting its own.
+  gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerBase|0x9E400000
+  gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerPages|256
+  gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerPreMemPages|64
   gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerHdwPortDebugPrintErrorLevel|0xFFFFFFFF
 
 [Components]
   UniXNUPkg/Driver/AdvancedLogDxe/AdvancedLogDxe.inf
+
+#
+# PcdAdvancedLoggerFixedInRAM is a feature flag, not a fixed PCD.
+#
+[PcdsFeatureFlag]
+  gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerFixedInRAM|TRUE

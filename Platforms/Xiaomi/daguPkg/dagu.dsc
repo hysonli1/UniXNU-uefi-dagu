@@ -147,7 +147,12 @@
 
 [LibraryClasses.common.SEC]
   DebugLib|AdvLoggerPkg/Library/BaseDebugLibAdvancedLogger/BaseDebugLibAdvancedLogger.inf
-  AdvancedLoggerLib|AdvLoggerPkg/Library/AdvancedLoggerLib/Sec/AdvancedLoggerLib.inf
+  # Pei-less SEC (SiliciumPkg/Sec) must format the fixed buffer itself: the plain Sec
+  # instance only writes an empty ADVANCED_LOGGER_PTR (LogBuffer = 0) and never creates
+  # the info block, so with PcdAdvancedLoggerFixedInRAM = TRUE every later stage failed
+  # ValidateInfoBlock and DXE silently allocated a private buffer at 0x9AABF000 -- the
+  # QR log therefore never contained a single SEC/PrePi/PEI line.
+  AdvancedLoggerLib|DaguPkg/Library/DaguSecLoggerLib/DaguSecLoggerLib.inf
 
 [LibraryClasses.common.PEI_CORE]
   DebugLib|AdvLoggerPkg/Library/PeiDebugLibAdvancedLogger/PeiDebugLibAdvancedLogger.inf
@@ -185,7 +190,7 @@
   # as "Dagu Log". Sharing it means SEC, PEI and DXE append to the same log instead
   # of each stage starting its own.
   gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerBase|0x9E400000
-  gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerPages|256
+  gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerPages|2048
   gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerPreMemPages|64
   gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerHdwPortDebugPrintErrorLevel|0xFFFFFFFF
 

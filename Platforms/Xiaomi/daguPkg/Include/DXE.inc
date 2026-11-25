@@ -95,6 +95,7 @@
 
   # UniXNU: payload volume, firmware registrar, boot menu and XNU loader
   INF DaguPkg/Driver/DaguLogDxe/DaguLogDxe.inf
+  INF DaguPkg/Driver/DaguSmmuProbeDxe/DaguSmmuProbeDxe.inf
   INF UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
   INF UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf
   INF UniXNUPkg/Application/UniXNU/UniXNU.inf

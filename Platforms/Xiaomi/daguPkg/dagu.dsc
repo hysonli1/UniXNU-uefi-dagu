@@ -121,7 +121,6 @@
   # UniXNU boot manager and XNU loader
   #
   DaguPkg/Driver/DaguLogDxe/DaguLogDxe.inf
-  DaguPkg/Driver/DaguSmmuProbeDxe/DaguSmmuProbeDxe.inf
   UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
   UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf
   UniXNUPkg/Application/UniXNU/UniXNU.inf

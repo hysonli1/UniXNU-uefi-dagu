@@ -9,3 +9,5 @@ BootShim.elf
 
 Mu-*.*
 *:Zone.Identifier
+/Platforms/Xiaomi/dagu/
+/Binaries/dagu/

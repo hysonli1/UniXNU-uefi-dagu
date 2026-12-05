@@ -94,7 +94,7 @@
   INF Binaries/dagu/QcomPkg/Drivers/RNGDxe/RngDxe.inf
 
   # UniXNU: payload volume, firmware registrar, boot menu and XNU loader
-  INF DaguPkg/Driver/DaguLogDxe/DaguLogDxe.inf
+  INF daguPkg/Driver/DaguLogDxe/DaguLogDxe.inf
   INF UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
   INF UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf
   INF UniXNUPkg/Application/UniXNU/UniXNU.inf

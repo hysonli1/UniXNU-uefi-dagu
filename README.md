@@ -23,7 +23,8 @@
 | **设备型号** | 小米平板 5 Pro 12.4（`dagu`，`22081281AC`） |
 | **SoC 平台** | Qualcomm SM8250-AC（`KonaPkg`） |
 | **帧缓冲分辨率** | `1600 × 2560`（原生竖屏物理扫描，`0x9C000000`） |
-| **UEFI FD 布局** | Base `0x9FC00000`，Size `0x300000`（与本机 stock FDT 保留区对齐） |
+| **UEFI FD 布局** | Base `0x9FC00000`，Size `0x300000`（`Resources/Configs/dagu.toml`，与本机 stock FDT 保留区对齐） |
+| **固件设备树** | `Resources/DTBs/dagu.dtb`（本机 `/sys/firmware/fdt`，`939,166 B`，SHA-256 `11debe3b…`） |
 | **板级包路径** | `Platforms/Xiaomi/daguPkg`（基于 `pipaPkg` 移植，GUID `988A6083-0CFE-471E-8425-C89E84601D8F`） |
 | **上游基线** | [Project-Silicium/Mu-Silicium](https://github.com/Project-Silicium/Mu-Silicium) `@ fb4efb37` |
 
@@ -35,15 +36,13 @@
    - 适配 `dagu` SMBIOS（`Pad 5 Pro 12.4` / `22081281AC`）、`1600×2560` GOP 帧缓冲与设备专属 DTB（`Resources/DTBs/dagu.dtb`）。
    - `MemoryMapLib` 依据本机 stock FDT 精确对齐 DDR 保留区（PIL `0x86200000+0xC500000`、`cont_splash` / `dfps` `0x9C000000+0x2400000`、UEFI FD/栈 `0x9FC00000..0x9FFFF000`）。
 2. **SEC 入口参数 `x0` 透传（供 `UniXNURamDiskDxe` / `DarwinBoot` 发现 Payload）**
-   - 在 `Silicon/Silicium/SiliciumPkg/Sec` 保存 Android ABL 传入的设备树指针 `x0`（含 `/chosen/linux,initrd-start` 与 `linux,initrd-end`），并在 `PlatformPeim()` 后发布为 Entry-Argument HOB（GUID `DAEE82E6-8090-4E72-BFB9-78C13CD4E359`），使 `DarwinBoot` 能够挂载并引导 `boot.img` 内的 Payload 卷。
+   - 在 `Silicon/Silicium/SiliciumPkg/Sec`（`AArch64/ModuleEntryPoint.S` + `Sec.c`）保存 Android ABL 传入的设备树指针 `x0`（含 `/chosen/linux,initrd-start` 与 `linux,initrd-end`），并在 `PlatformPeim()` 后发布为 Entry-Argument HOB（GUID `DAEE82E6-8090-4E72-BFB9-78C13CD4E359`），使 `DarwinBoot` 能够挂载并引导 `boot.img` 内的 Payload 卷。
 3. **`BootShim` ARM64 镜像头尺寸修正**
    - `BootShim.S` 将 ARM64 Image Header 的 `image_size` 写入为 `(_Payload - _Head) + FD_SIZE`（包含 BootShim 本体与 Firmware Volume），满足 UniXNU `bootimg` 打包校验。
 4. **Bring-up 诊断与日志持久化**
    - 集成 `DaguLogDxe`（`Platforms/Xiaomi/daguPkg/Driver/DaguLogDxe`）与 `AdvancedLogDxe` / QR 导出插件，可在启动阶段将内存日志定期落盘至可写 FAT 分区（`DAGU.LOG`），便于离线排障。
 5. **高通 DXE 二进制预处理**
    - 上游 `Project-Silicium/Device-Binaries` 暂无独立 `dagu` 目录；构建前由设备仓脚本 `scripts/dagu/prepare-dagu-firmware.py` 自动从同平台 `Binaries/pipa` 准备 `Binaries/dagu`（已加入 `.gitignore`，不污染本仓）。
-
-更详细的底层移植备忘见 [`README-PORT.md`](README-PORT.md)。
 
 ---
 
@@ -69,7 +68,7 @@ UniXNU-uefi-dagu/
 
 ## 🛠️ 构建方式
 
-本仓库通常作为 UniXNU 构建流程中的 `--uefi` 输入仓使用，无需手动单独拉起 EDK II：
+本仓库作为 UniXNU 构建流程中的 `--uefi` 输入仓使用，无需手动单独拉起 EDK II：
 
 ```bash
 # 推荐目录布局：
@@ -84,7 +83,6 @@ cd UniXNU
 
 - 构建步骤会自动根据 `UniXNU-dagu/board.toml` 初始化所需 submodules，并执行 `scripts/dagu/prepare-dagu-firmware.py` 准备 `Binaries/dagu`。
 - 产物路径：`Build/daguPkg/<TARGET>_CLANGPDB/FV/SILICIUM_UEFI.fd`，随后由 `UniXNU-dagu` 打包进可 `fastboot boot` 的 `boot.img`。
-- 上游 Mu-Silicium 通用编译说明可参考 [`Building.md`](Building.md) 与 [`Status.md`](Status.md)。
 
 ---
 
